@@ -237,7 +237,7 @@
       copiedEl.textContent = '';
     }, 2000);
   }
-  copyBtn.addEventListener('click', function() {
+  function copyEmail() {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(EMAIL).then(showToast, function() {});
     } else {
@@ -247,7 +247,9 @@
       try { document.execCommand('copy'); showToast(); } catch (err) {}
       document.body.removeChild(t);
     }
-  });
+  }
+  copyBtn.addEventListener('click', copyEmail);
+  popup.querySelector('a[href^="mailto:"]').addEventListener('click', copyEmail);
 })();
 </script>
 <script>
