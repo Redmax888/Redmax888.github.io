@@ -248,49 +248,48 @@
   </script>
 
 <!-- ══ LET'S TALK POPUP ══ -->
-<div class="cs-copy-toast" id="sentToast" aria-live="polite" aria-atomic="true">Message sent. I'll reply soon.</div>
-
 <div class="popup-backdrop" id="letsTalkBackdrop" aria-hidden="true">
   <div class="popup" id="letsTalkPopup" role="dialog" aria-labelledby="popupTitle" aria-modal="true">
-    <div class="popup-top">
-      <div class="popup-hgroup">
-        <div class="popup-header">
-          <button class="popup-close" id="popupClose" aria-label="Close">
-            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M1 1L11 11M11 1L1 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-            </svg>
-          </button>
-        </div>
-        <h2 class="popup-title" id="popupTitle">Let's talk</h2>
-      </div>
-      <p class="popup-body-text">Open to new roles, contracts, or just a chat about UX and designing for experts. I'll reply within a day.</p>
+    <div class="popup-header">
+      <p class="popup-eyebrow">Let's talk</p>
+      <button class="popup-close" id="popupClose" aria-label="Close">
+        <svg width="14" height="14" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M1 1L11 11M11 1L1 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </button>
     </div>
-    <div class="popup-bottom">
-      <div class="popup-fields">
-        <div class="popup-field">
-          <label class="popup-label" for="popupEmail">Your email</label>
-          <input class="popup-input" id="popupEmail" type="email" autocomplete="email">
-        </div>
-        <div class="popup-field">
-          <label class="popup-label" for="popupTextarea">Message</label>
-          <textarea class="popup-textarea" id="popupTextarea"></textarea>
-        </div>
+    <h2 class="popup-title" id="popupTitle">Got a complex product? Let's make it feel simple.</h2>
+    <dl class="popup-contacts">
+      <div class="popup-contact">
+        <dt class="popup-contact-label">Email</dt>
+        <dd class="popup-contact-row">
+          <span class="popup-dot" aria-hidden="true"></span>
+          <a class="popup-contact-link" href="mailto:maximlats@gmail.com">maximlats@gmail.com</a>
+          <button class="popup-copy" id="popupCopy" type="button" aria-label="Copy email address" title="Copy email"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7.57942 16.0019H4.99693C3.89147 16.0019 2.99609 15.1066 2.99609 14.0011V4.99693C2.99609 3.89147 3.89147 2.99609 4.99693 2.99609H13.0011C14.1066 2.99609 15.0019 3.89147 15.0019 4.99693V6.99818" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path fill-rule="evenodd" clip-rule="evenodd" d="M19 21H11C9.895 21 9 20.105 9 19V10C9 8.895 9.895 8 11 8H19C20.105 8 21 8.895 21 10V19C21 20.105 20.105 21 19 21Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <span class="popup-copied" id="popupCopied" aria-live="polite"></span>
+        </dd>
       </div>
-      <button class="popup-send" id="popupSend">Send message</button>
-    </div>
+      <div class="popup-contact">
+        <dt class="popup-contact-label">LinkedIn</dt>
+        <dd class="popup-contact-row">
+          <span class="popup-dot" aria-hidden="true"></span>
+          <a class="popup-contact-link" href="https://www.linkedin.com/in/maxim-latanovschii/" target="_blank" rel="noopener noreferrer">Maxim Latanovschii</a>
+        </dd>
+      </div>
+    </dl>
   </div>
 </div>
 
 <script>
 (function() {
   var backdrop = document.getElementById('letsTalkBackdrop');
+  var popup    = document.getElementById('letsTalkPopup');
   var closeBtn = document.getElementById('popupClose');
-  var sendBtn  = document.getElementById('popupSend');
-  var textarea = document.getElementById('popupTextarea');
-  var emailInput = document.getElementById('popupEmail');
-
+  var copyBtn  = document.getElementById('popupCopy');
+  var copiedEl = document.getElementById('popupCopied');
+  var copiedTimer = null;
+  var EMAIL    = 'maximlats@gmail.com';
   var openerEl = null;
-  var focusableEls = [closeBtn, emailInput, textarea, sendBtn];
 
   function openPopup() {
     openerEl = document.activeElement;
@@ -299,62 +298,46 @@
     closeBtn.focus();
   }
   function closePopup() {
+    if (!backdrop.classList.contains('popup-backdrop--visible')) return;
     backdrop.classList.remove('popup-backdrop--visible');
     backdrop.setAttribute('aria-hidden', 'true');
-    textarea.value = '';
-    emailInput.value = '';
-    clearErrors();
     if (openerEl) { openerEl.focus(); openerEl = null; }
   }
 
   document.querySelectorAll('[data-letstalk]').forEach(function(el) {
     el.addEventListener('click', function(e) { e.preventDefault(); openPopup(); });
   });
-
   backdrop.addEventListener('click', function(e) { if (e.target === backdrop) closePopup(); });
   closeBtn.addEventListener('click', closePopup);
   document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closePopup(); });
 
-  document.getElementById('letsTalkPopup').addEventListener('keydown', function(e) {
+  popup.addEventListener('keydown', function(e) {
     if (e.key !== 'Tab') return;
-    var first = focusableEls[0];
-    var last  = focusableEls[focusableEls.length - 1];
-    if (e.shiftKey) {
-      if (document.activeElement === first) { e.preventDefault(); last.focus(); }
-    } else {
-      if (document.activeElement === last)  { e.preventDefault(); first.focus(); }
-    }
+    var els = popup.querySelectorAll('a, button');
+    var first = els[0], last = els[els.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   });
 
-  function clearErrors() {
-    emailInput.classList.remove('popup-input--error');
-    textarea.classList.remove('popup-textarea--error');
+  function showToast() {
+    copiedEl.textContent = 'Copied';
+    copiedEl.classList.add('popup-copied--visible');
+    clearTimeout(copiedTimer);
+    copiedTimer = setTimeout(function() {
+      copiedEl.classList.remove('popup-copied--visible');
+      copiedEl.textContent = '';
+    }, 2000);
   }
-  emailInput.addEventListener('input', function() { emailInput.classList.remove('popup-input--error'); });
-  textarea.addEventListener('input', function() { textarea.classList.remove('popup-textarea--error'); });
-
-  sendBtn.addEventListener('click', function() {
-    var email = emailInput.value.trim();
-    var msg = textarea.value.trim();
-    var valid = true;
-    if (!email) { emailInput.classList.add('popup-input--error'); emailInput.focus(); valid = false; }
-    if (!valid) return;
-    fetch('https://formspree.io/f/xzdlaagv', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify({ email: emailInput.value.trim(), message: msg })
-    }).then(function(r) {
-      if (r.ok) {
-        closePopup();
-        var toast = document.getElementById('sentToast');
-        toast.classList.add('cs-copy-toast--visible');
-        setTimeout(function() { toast.classList.remove('cs-copy-toast--visible'); }, 2500);
-      } else {
-        alert('Something went wrong. Please try again.');
-      }
-    }).catch(function() {
-      alert('Something went wrong. Please try again.');
-    });
+  copyBtn.addEventListener('click', function() {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(EMAIL).then(showToast, function() {});
+    } else {
+      var t = document.createElement('textarea');
+      t.value = EMAIL; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+      document.body.appendChild(t); t.select();
+      try { document.execCommand('copy'); showToast(); } catch (err) {}
+      document.body.removeChild(t);
+    }
   });
 })();
 </script>
